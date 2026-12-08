@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — Smart Campus Portal & Gemini Assistant</title>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --violet: #5b21b6;
+      --violet-soft: #ede9fe;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #e0f2fe 0%, var(--bg) 45%, #f1f5f9 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 13px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #0f766e, #0284c7);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text);
+    }
+
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--success);
+      background: var(--success-bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 5px 8px 5px 12px;
+      border-radius: 999px;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.92rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .input-control {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: calc(100vh - 66px);
+      display: grid;
+      place-items: center;
+      padding: 32px 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .auth-sub {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .password-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .auth-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .auth-meta label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .error-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .demo-hint {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Main Portal Layout */
+    main {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 24px 22px 56px;
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1020px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .card-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    /* Filter Chips & Seat Grid */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover,
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .seat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 11px;
+    }
+
+    .seat {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--surface-alt);
+    }
+
+    .seat.available {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .seat.occupied {
+      border-color: #fca5a5;
+      background: #fef2f2;
+      opacity: 0.85;
+    }
+
+    .seat.reserved {
+      border-color: #5eead4;
+      background: var(--primary-soft);
+    }
+
+    .seat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+    }
+
+    .seat-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* Canteen Queues */
+    .counter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .counter-item {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 13px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .counter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .badge-low {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .badge-med {
+      background: var(--amber-bg);
+      color: var(--amber);
+    }
+
+    .badge-high {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Campus Resource Hub */
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .resource-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .resource-box {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .resource-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Gemini Assistant Panel */
+    .gemini-card {
+      position: sticky;
+      top: 78px;
+      border-color: #c4b5fd;
+    }
+
+    @media (max-width: 1020px) {
+      .gemini-card {
+        position: static;
+      }
+    }
+
+    .gemini-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .gemini-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #7c3aed, #db2777);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1rem;
+    }
+
+    .prompts-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .prompt-chip {
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1px solid #ddd6fe;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .prompt-chip:hover {
+      background: #ddd6fe;
+    }
+
+    .chat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 14px;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 0.88rem;
+      max-width: 94%;
+    }
+
+    .msg-user {
+      background: var(--primary);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bot {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-suggestions {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-action {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid #c4b5fd;
+      background: #fff;
+      color: var(--violet);
+      cursor: pointer;
+    }
+
+    .mini-action:hover {
+      background: var(--violet-soft);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--violet);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <div class="brand-badge">CP</div>
+        <span>CampusPulse</span>
+      </div>
+
+      <nav class="nav-tabs hidden" id="navTabs" aria-label="Primary portal sections">
+        <button class="nav-tab active" data-view="all">All Modules</button>
+        <button class="nav-tab" data-view="library">Library Seats</button>
+        <button class="nav-tab" data-view="canteen">Canteen Queues</button>
+        <button class="nav-tab" data-view="resources">Resource Hub</button>
+      </nav>
+
+      <div class="nav-right">
+        <div class="status-pill">
+          <span class="dot"></span>
+          <span>Live Campus Sync</span>
+        </div>
+
+        <div class="user-chip hidden" id="userChip">
+          <span id="userLabel">Student</span>
+          <button type="button" class="btn btn-outline" id="logoutBtn">Sign Out</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Student Login & Password Screen -->
+  <section class="auth-shell" id="authView">
+    <div class="auth-card">
+      <h1 class="auth-title">Student Sign In</h1>
+      <p class="auth-sub">Sign in with your campus email or student ID to hold library desks, skip lunch lines, and query Gemini.</p>
+
+      <div class="error-box hidden" id="authError" role="alert"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginId">Campus Email or Student ID</label>
+          <input
+            type="text"
+            class="input-control"
+            id="loginId"
+            placeholder="e.g. aarav.cs24@campus.edu or CS24019"
+            autocomplete="username"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="password-row">
+            <input
+              type="password"
+              class="input-control"
+              id="loginPassword"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="btn btn-outline" id="togglePasswordBtn">Show</button>
+          </div>
+        </div>
+
+        <div class="auth-meta">
+          <label>
+            <input type="checkbox" id="rememberSession" />
+            <span>Keep signed in on this device</span>
+          </label>
+          <button type="button" class="btn btn-outline" id="fillDemoBtn">Fill Demo</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Sign In to CampusPulse</button>
+      </form>
+
+      <div class="demo-hint">
+        <strong>Demo Account:</strong> Email <code>aarav.cs24@campus.edu</code> (or ID <code>CS24019</code>) · Password <code>Campus@2026</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smart Campus Dashboard -->
+  <main class="hidden" id="dashboardView">
+    <section id="leftColumn">
+      <!-- 1. Library Seat Finder -->
+      <div class="card" id="librarySection">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Central Library — Live Seat Finder</h2>
+            <p class="card-sub">Filter by study zone or outlet availability and place a 60-minute desk hold</p>
+          </div>
+          <button type="button" class="btn btn-outline" id="refreshBtn">Simulate Live Update</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Open Seats Now</div>
+            <div class="kpi-value" id="openSeatsCount">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Your Active Hold</div>
+            <div class="kpi-value" id="activeHoldLabel">None</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Library Occupancy</div>
+            <div class="kpi-value" id="occupancyPct">—</div>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="filter-row" id="zoneFilters">
+            <button type="button" class="chip active" data-zone="All">All Zones</button>
+            <button type="button" class="chip" data-zone="Quiet Floor">Quiet Floor</button>
+            <button type="button" class="chip" data-zone="Group Pods">Group Pods</button>
+            <button type="button" class="chip" data-zone="Power & Tech">Power & Tech</button>
+          </div>
+
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="powerOnlyFilter" />
+            <span>Power outlet only</span>
+          </label>
+        </div>
+
+        <div class="seat-grid" id="seatGrid"></div>
+      </div>
+
+      <!-- 2. Canteen Queue Reducer -->
+      <div class="card" id="canteenSection">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Campus Canteens — Queue & Wait Tracker</h2>
+            <p class="card-sub">Compare live line lengths and claim a 10-minute express pickup slot</p>
+          </div>
+        </div>
+
+        <div class="counter-list" id="counterList"></div>
+      </div>
+
+      <!-- 3. Student Resource Hub -->
+      <div class="card" id="resourcesSection">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Campus Resource Hub</h2>
+            <p class="card-sub">Quick tools and passes to keep exam prep, lab access, and daily commutes smooth</p>
+          </div>
+        </div>
+
+        <div class="resource-grid" id="resourceGrid"></div>
+      </div>
+    </section>
+
+    <!-- Gemini Natural Language Assistant -->
+    <aside class="card gemini-card">
+      <div class="gemini-header">
+        <div class="gemini-orb">✦</div>
+        <div>
+          <h2 class="card-title">Gemini Campus Assistant</h2>
+          <p class="card-sub">Ask naturally about seats, queues, or campus resources</p>
+        </div>
+      </div>
+
+      <div class="prompts-wrap">
+        <button type="button" class="prompt-chip" data-q="Where can I find a quiet seat with a power outlet?">Quiet seat + power</button>
+        <button type="button" class="prompt-chip" data-q="Which canteen has the shortest queue right now?">Fastest food line</button>
+        <button type="button" class="prompt-chip" data-q="Find a group study pod for 4 friends">Group pod</button>
+        <button type="button" class="prompt-chip" data-q="Show exam prep and lab resources">Study resources</button>
+      </div>
+
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+      <form class="chat-form" id="chatForm">
+        <input
+          type="text"
+          class="chat-input"
+          id="chatInput"
+          placeholder="Ask Gemini: e.g. 'Any fast lunch line or quiet desk?'"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn btn-primary">Ask</button>
+      </form>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SESSION_KEY = "campuspulse_session_v2";
+
+    // Demo student credentials for client-side preview only
+    const DEMO_USERS = [
+      {
+        name: "Aarav Sharma",
+        studentId: "CS24019",
+        email: "aarav.cs24@campus.edu",
+        password: "Campus@2026"
+      }
+    ];
+
+    const state = {
+      currentUser: null,
+      zoneFilter: "All",
+      powerOnly: false,
+      reservedSeatId: null,
+      claimedPasses: {},
+      seats: [
+        { id: "L-101", zone: "Quiet Floor", power: true, status: "available" },
+        { id: "L-102", zone: "Quiet Floor", power: true, status: "occupied" },
+        { id: "L-103", zone: "Quiet Floor", power: false, status: "available" },
+        { id: "L-104", zone: "Quiet Floor", power: true, status: "available" },
+        { id: "P-201", zone: "Group Pods", power: true, status: "available", seatsCap: 4 },
+        { id: "P-202", zone: "Group Pods", power: true, status: "occupied", seatsCap: 4 },
+        { id: "P-203", zone: "Group Pods", power: true, status: "available", seatsCap: 6 },
+        { id: "T-301", zone: "Power & Tech", power: true, status: "occupied" },
+        { id: "T-302", zone: "Power & Tech", power: true, status: "available" },
+        { id: "T-303", zone: "Power & Tech", power: true, status: "available" },
+        { id: "T-304", zone: "Power & Tech", power: true, status: "occupied" },
+        { id: "T-305", zone: "Power & Tech", power: true, status: "available" }
+      ],
+      counters: [
+        {
+          id: "c1",
+          name: "North Courtyard Express (Wraps & Bowls)",
+          peopleInLine: 6,
+          avgWaitMin: 4,
+          expressSlotsLeft: 9
+        },
+        {
+          id: "c2",
+          name: "Main Hall Hot Meals & Rice",
+          peopleInLine: 28,
+          avgWaitMin: 16,
+          expressSlotsLeft: 2
+        },
+        {
+          id: "c3",
+          name: "Library Café (Coffee, Sandwiches, Salads)",
+          peopleInLine: 11,
+          avgWaitMin: 7,
+          expressSlotsLeft: 6
+        }
+      ],
+      resources: [
+        {
+          id: "r1",
+          tag: "Academics",
+          title: "Past Exam Archive & Formula Sheets",
+          desc: "Semester question banks, lab manuals, and professor office-hour notes for CS, ECE, and Math.",
+          actionLabel: "Open Study Pack"
+        },
+        {
+          id: "r2",
+          tag: "Hardware & Labs",
+          title: "24/7 Maker Lab & Laptop Loaner Desk",
+          desc: "Reserve soldering kits, oscilloscopes, or a backup campus laptop for up to 48 hours.",
+          actionLabel: "Request Lab Pass"
+        },
+        {
+          id: "r3",
+          tag: "Wellness",
+          title: "Quiet Nap Pods & Counseling Booking",
+          desc: "Book a 30-minute recharge pod between lectures or schedule a confidential wellness check-in.",
+          actionLabel: "Book Recharge Slot"
+        },
+        {
+          id: "r4",
+          tag: "Transit",
+          title: "Inter-Campus Shuttle Tracker",
+          desc: "Next shuttle to Hostel Block B and South Gate arrives in 6 minutes at Bay 2.",
+          actionLabel: "Set Departure Alert"
+        }
+      ]
+    };
+
+    const authView = document.getElementById("authView");
+    const dashboardView = document.getElementById("dashboardView");
+    const navTabs = document.getElementById("navTabs");
+    const userChip = document.getElementById("userChip");
+    const userLabel = document.getElementById("userLabel");
+    const authError = document.getElementById("authError");
+    const loginForm = document.getElementById("loginForm");
+    const loginIdInput = document.getElementById("loginId");
+    const loginPasswordInput = document.getElementById("loginPassword");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const fillDemoBtn = document.getElementById("fillDemoBtn");
+    const rememberSessionCheckbox = document.getElementById("rememberSession");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    const seatGrid = document.getElementById("seatGrid");
+    const counterList = document.getElementById("counterList");
+    const resourceGrid = document.getElementById("resourceGrid");
+    const chatLog = document.getElementById("chatLog");
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2500);
+    }
+
+    function showAuthError(message) {
+      authError.textContent = message;
+      authError.classList.remove("hidden");
+    }
+
+    function clearAuthError() {
+      authError.textContent = "";
+      authError.classList.add("hidden");
+    }
+
+    function loadSavedSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveSession(user, persist) {
+      const payload = JSON.stringify({
+        name: user.name,
+        studentId: user.studentId,
+        email: user.email,
+        signedInAt: Date.now()
+      });
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      if (persist) {
+        localStorage.setItem(SESSION_KEY, payload);
+      } else {
+        sessionStorage.setItem(SESSION_KEY, payload);
+      }
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+
+    function syncAuthUI() {
+      const loggedIn = Boolean(state.currentUser);
+      authView.classList.toggle("hidden", loggedIn);
+      dashboardView.classList.toggle("hidden", !loggedIn);
+      navTabs.classList.toggle("hidden", !loggedIn);
+      userChip.classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        userLabel.textContent = `${state.currentUser.name} (${state.currentUser.studentId})`;
+        renderSeats();
+        renderCounters();
+        renderResources();
+        if (chatLog.children.length === 0) {
+          addMessage(
+            "bot",
+            `Welcome, <strong>${escapeHtml(state.currentUser.name)}</strong>! Ask me in plain language for an open library desk, the fastest canteen queue, or campus resources.`
+          );
+        }
+      }
+    }
+
+    // Auth listeners
+    togglePasswordBtn.addEventListener("click", () => {
+      const hidden = loginPasswordInput.type === "password";
+      loginPasswordInput.type = hidden ? "text" : "password";
+      togglePasswordBtn.textContent = hidden ? "Hide" : "Show";
+    });
+
+    fillDemoBtn.addEventListener("click", () => {
+      clearAuthError();
+      loginIdInput.value = DEMO_USERS[0].email;
+      loginPasswordInput.value = DEMO_USERS[0].password;
+      rememberSessionCheckbox.checked = true;
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      clearAuthError();
+
+      const identifier = loginIdInput.value.trim().toLowerCase();
+      const password = loginPasswordInput.value;
+
+      if (password.length < 6) {
+        showAuthError("Password must be at least 6 characters.");
+        return;
+      }
+
+      const matched = DEMO_USERS.find(
+        (u) =>
+          (u.email.toLowerCase() === identifier || u.studentId.toLowerCase() === identifier) &&
+          u.password === password
+      );
+
+      if (!matched) {
+        showAuthError("Invalid email/student ID or password. Click 'Fill Demo' to test with sample credentials.");
+        return;
+      }
+
+      state.currentUser = {
+        name: matched.name,
+        studentId: matched.studentId,
+        email: matched.email
+      };
+      saveSession(state.currentUser, rememberSessionCheckbox.checked);
+      loginPasswordInput.value = "";
+      syncAuthUI();
+      showToast(`Signed in as ${matched.name}`);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      state.currentUser = null;
+      state.reservedSeatId = null;
+      clearSession();
+      syncAuthUI();
+      showToast("Signed out.");
+    });
+
+    // Library rendering & holds
+    function renderSeats() {
+      const visible = state.seats.filter((s) => {
+        if (state.zoneFilter !== "All" && s.zone !== state.zoneFilter) return false;
+        if (state.powerOnly && !s.power) return false;
+        return true;
+      });
+
+      seatGrid.innerHTML = visible.length
+        ? visible
+            .map((seat) => {
+              const isMine = seat.id === state.reservedSeatId;
+              const statusClass = isMine ? "reserved" : seat.status;
+              const statusLabel = isMine
+                ? "Held by You"
+                : seat.status === "available"
+                ? "Available"
+                : "Occupied";
+
+              const actionBtn = isMine
+                ? `<button type="button" class="btn btn-outline" onclick="releaseSeat('${seat.id}')">Release</button>`
+                : seat.status === "available"
+                ? `<button type="button" class="btn btn-primary" onclick="reserveSeat('${seat.id}')" ${
+                    state.reservedSeatId ? "disabled" : ""
+                  }>Hold Seat</button>`
+                : `<button type="button" class="btn btn-outline" disabled>In Use</button>`;
+
+              const capText = seat.seatsCap ? ` · ${seat.seatsCap}p pod` : "";
+
+              return `
+                <div class="seat ${statusClass}">
+                  <div class="seat-top">
+                    <span>${seat.id}</span>
+                    <span>${seat.power ? "⚡" : ""}</span>
+                  </div>
+                  <div class="seat-meta">${seat.zone}${capText}</div>
+                  <div class="seat-meta"><strong>${statusLabel}</strong></div>
+                  <div style="margin-top:4px;">${actionBtn}</div>
+                </div>
+              `;
+            })
+            .join("")
+        : `<p class="card-sub">No seats match this filter combination.</p>`;
+
+      const openCount = state.seats.filter(
+        (s) => s.status === "available" && s.id !== state.reservedSeatId
+      ).length;
+      const busyCount = state.seats.length - openCount;
+      document.getElementById("openSeatsCount").textContent = `${openCount} / ${state.seats.length}`;
+      document.getElementById("activeHoldLabel").textContent = state.reservedSeatId || "None";
+      document.getElementById("occupancyPct").textContent = `${Math.round((busyCount / state.seats.length) * 100)}%`;
+    }
+
+    window.reserveSeat = function (id) {
+      if (!state.currentUser) return showToast("Please sign in first.");
+      if (state.reservedSeatId) return showToast("Release your active hold first.");
+      state.reservedSeatId = id;
+      renderSeats();
+      showToast(`Seat ${id} held for 60 minutes.`);
+    };
+
+    window.releaseSeat = function (id) {
+      if (state.reservedSeatId === id) {
+        state.reservedSeatId = null;
+        renderSeats();
+        showToast(`Released seat ${id}.`);
+      }
+    };
+
+    // Canteen queue rendering
+    function renderCounters() {
+      counterList.innerHTML = state.counters
+        .map((c) => {
+          const loadPct = Math.min(100, Math.round((c.peopleInLine / 35) * 100));
+          let badgeClass = "badge-low";
+          let levelText = "Short Queue";
+          let barColor = "#16a34a";
+
+          if (c.avgWaitMin >= 14) {
+            badgeClass = "badge-high";
+            levelText = "Peak Line";
+            barColor = "#dc2626";
+          } else if (c.avgWaitMin >= 6) {
+            badgeClass = "badge-med";
+            levelText = "Moderate";
+            barColor = "#d97706";
+          }
+
+          return `
+            <div class="counter-item">
+              <div class="counter-head">
+                <div>
+                  <strong>${c.name}</strong>
+                  <div class="card-sub">${c.peopleInLine} in line · ~${c.avgWaitMin} min wait · ${c.expressSlotsLeft} express slots left</div>
+                </div>
+                <span class="badge ${badgeClass}">${levelText}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${loadPct}%; background:${barColor};"></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="card-sub">10-min express pickup lane</span>
+                <button type="button" class="btn btn-primary" onclick="claimExpress('${c.id}')" ${
+                  c.expressSlotsLeft <= 0 ? "disabled" : ""
+                }>Claim Express Slot</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.claimExpress = function (counterId) {
+      if (!state.currentUser) return showToast("Please sign in first.");
+      const counter = state.counters.find((item) => item.id === counterId);
+      if (!counter || counter.expressSlotsLeft <= 0) return;
+      counter.expressSlotsLeft -= 1;
+      counter.avgWaitMin = Math.max(2, counter.avgWaitMin - 1);
+      renderCounters();
+      showToast(`Express pickup slot claimed at ${counter.name}.`);
+    };
+
+    // Resource Hub rendering
+    function renderResources() {
+      resourceGrid.innerHTML = state.resources
+        .map((r) => {
+          const claimed = Boolean(state.claimedPasses[r.id]);
+          return `
+            <div class="resource-box">
+              <div>
+                <span class="resource-tag">${r.tag}</span>
+                <div style="font-weight:800; font-size:0.95rem; margin-bottom:4px;">${r.title}</div>
+                <p class="card-sub">${r.desc}</p>
+              </div>
+              <div>
+                <button type="button" class="btn ${claimed ? "btn-outline" : "btn-primary"}" onclick="toggleResource('${r.id}')">
+                  ${claimed ? "Active Pass ✓" : r.actionLabel}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    window.toggleResource = function (id) {
+      const item = state.resources.find((r) => r.id === id);
+      if (!item) return;
+      state.claimedPasses[id] = !state.claimedPasses[id];
+      renderResources();
+      showToast(
+        state.claimedPasses[id]
+          ? `${item.title} pass activated.`
+          : `${item.title} pass cleared.`
+      );
+    };
+
+    // Gemini assistant natural language logic
+    function addMessage(sender, html, actions = []) {
+      const div = document.createElement("div");
+      div.className = `msg ${sender === "user" ? "msg-user" : "msg-bot"}`;
+      div.innerHTML = html;
+
+      if (actions.length > 0) {
+        const wrap = document.createElement("div");
+        wrap.className = "msg-suggestions";
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "mini-action";
+          btn.textContent = act.label;
+          btn.onclick = act.onClick;
+          wrap.appendChild(btn);
+        });
+        div.appendChild(wrap);
+      }
+
+      chatLog.appendChild(div);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function answerWithGemini(rawQuery) {
+      const q = rawQuery.toLowerCase();
+      addMessage("user", escapeHtml(rawQuery));
+
+      if (
+        q.includes("queue") ||
+        q.includes("canteen") ||
+        q.includes("food") ||
+        q.includes("lunch") ||
+        q.includes("eat") ||
+        q.includes("line") ||
+        q.includes("coffee")
+      ) {
+        const sorted = [...state.counters].sort((a, b) => a.avgWaitMin - b.avgWaitMin);
+        const best = sorted[0];
+        const second = sorted[1];
+
+        addMessage(
+          "bot",
+          `<strong>${escapeHtml(best.name)}</strong> is fastest right now (~<strong>${best.avgWaitMin} min</strong>, ${best.peopleInLine} in line). Next is <strong>${escapeHtml(second.name)}</strong> (~${second.avgWaitMin} min).`,
+          [
+            {
+              label: `Claim Express Slot (${best.expressSlotsLeft} left)`,
+              onClick: () => {
+                window.claimExpress(best.id);
+                addMessage("bot", `Reserved an express pickup slot at <strong>${escapeHtml(best.name)}</strong>.`);
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      if (q.includes("group") || q.includes("pod") || q.includes("friends") || q.includes("team")) {
+        const pods = state.seats.filter(
+          (s) => s.zone === "Group Pods" && s.status === "available" && s.id !== state.reservedSeatId
+        );
+
+        if (pods.length === 0) {
+          addMessage("bot", "All Group Pods are currently in use. Try checking individual desks in <strong>Power & Tech</strong>.");
+          return;
+        }
+
+        const bestPod = pods[0];
+        addMessage(
+          "bot",
+          `<strong>${bestPod.id}</strong> (${bestPod.seatsCap}-person pod, ⚡ power included) is open in <strong>Group Pods</strong>.`,
+          [
+            {
+              label: `Hold ${bestPod.id} (60 min)`,
+              onClick: () => {
+                window.reserveSeat(bestPod.id);
+                addMessage("bot", `Held <strong>${bestPod.id}</strong> for 60 minutes.`);
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      if (
+        q.includes("quiet") ||
+        q.includes("seat") ||
+        q.includes("power") ||
+        q.includes("outlet") ||
+        q.includes("charge") ||
+        q.includes("study") ||
+        q.includes("desk")
+      ) {
+        const wantsPower = q.includes("power") || q.includes("outlet") || q.includes("charge");
+        const wantsQuiet = q.includes("quiet");
+
+        const matches = state.seats.filter((s) => {
+          if (s.status !== "available" || s.id === state.reservedSeatId) return false;
+          if (wantsQuiet && s.zone !== "Quiet Floor") return false;
+          if (wantsPower && !s.power) return false;
+          return true;
+        });
+
+        if (matches.length === 0) {
+          addMessage("bot", "No open seats match that exact combination right now. Try broadening your zone or power filter.");
+          return;
+        }
+
+        const pick = matches[0];
+        addMessage(
+          "bot",
+          `<strong>${pick.id}</strong> in <strong>${pick.zone}</strong> is available${pick.power ? " with a power outlet ⚡" : ""}. (${matches.length} matching seat${matches.length > 1 ? "s" : ""} open)`,
+          [
+            {
+              label: `Hold ${pick.id} (60 min)`,
+              onClick: () => {
+                window.reserveSeat(pick.id);
+                addMessage("bot", `Held <strong>${pick.id}</strong> for 60 minutes.`);
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      if (
+        q.includes("resource") ||
+        q.includes("exam") ||
+        q.includes("lab") ||
+        q.includes("shuttle") ||
+        q.includes("nap") ||
+        q.includes("wellness")
+      ) {
+        addMessage(
+          "bot",
+          "The <strong>Resource Hub</strong> has past exam archives, 24/7 Maker Lab & laptop loaner passes, recharge pod bookings, and shuttle alerts.",
+          [
+            {
+              label: "Activate Lab Pass",
+              onClick: () => {
+                window.toggleResource("r2");
+                addMessage("bot", "Updated your <strong>24/7 Maker Lab & Laptop Loaner Desk</strong> pass.");
+              }
+            },
+            {
+              label: "Open Study Pack",
+              onClick: () => {
+                window.toggleResource("r1");
+                addMessage("bot", "Activated access to the <strong>Past Exam Archive & Formula Sheets</strong>.");
+              }
+            }
+          ]
+        );
+        return;
+      }
+
+      addMessage(
+        "bot",
+        "I can check open <strong>library desks</strong>, compare <strong>canteen wait times</strong>, or activate <strong>campus resources</strong>. Try one of the prompt chips above!"
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Zone & power filters
+    document.getElementById("zoneFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      document.querySelectorAll("#zoneFilters .chip").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      state.zoneFilter = btn.dataset.zone;
+      renderSeats();
+    });
+
+    document.getElementById("powerOnlyFilter").addEventListener("change", (e) => {
+      state.powerOnly = e.target.checked;
+      renderSeats();
+    });
+
+    // Top view switcher
+    navTabs.addEventListener("click", (e) => {
+      const tab = e.target.closest(".nav-tab");
+      if (!tab) return;
+      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.remove("active"));
+      tab.classList.add("active");
+
+      const view = tab.dataset.view;
+      document.getElementById("librarySection").classList.toggle("hidden", !(view === "all" || view === "library"));
+      document.getElementById("canteenSection").classList.toggle("hidden", !(view === "all" || view === "canteen"));
+      document.getElementById("resourcesSection").classList.toggle("hidden", !(view === "all" || view === "resources"));
+    });
+
+    // Simulated live telemetry update
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      state.counters.forEach((c) => {
+        const delta = Math.floor(Math.random() * 5) - 2;
+        c.peopleInLine = Math.max(2, c.peopleInLine + delta);
+        c.avgWaitMin = Math.max(2, Math.round(c.peopleInLine * 0.55));
+      });
+      renderSeats();
+      renderCounters();
+      showToast("Live queue & occupancy estimates refreshed.");
+    });
+
+    // Quick prompt chips & chat submit
+    document.querySelectorAll(".prompt-chip").forEach((chip) => {
+      chip.addEventListener("click", () => answerWithGemini(chip.dataset.q));
+    });
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = chatInput.value.trim();
+      if (!val) return;
+      chatInput.value = "";
+      answerWithGemini(val);
+    });
+
+    // Restore session on load
+    state.currentUser = loadSavedSession();
+    syncAuthUI();
+  </script>
+</body>
+</html>
